@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use EugeneErg\HttpProviderIcuI18nTranslator\Exceptions\InvalidResponseException;
+use EugeneErg\HttpProviderIcuI18nTranslator\Http\HttpJsonClient;
 use EugeneErg\LibreTranslateIcuI18nTranslator\Client\LibreTranslateClient;
-use EugeneErg\LibreTranslateIcuI18nTranslator\Exceptions\InvalidResponseException;
-use EugeneErg\LibreTranslateIcuI18nTranslator\Http\HttpJsonClient;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

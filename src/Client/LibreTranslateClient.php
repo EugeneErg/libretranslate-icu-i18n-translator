@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace EugeneErg\LibreTranslateIcuI18nTranslator\Client;
 
-use EugeneErg\LibreTranslateIcuI18nTranslator\Exceptions\InvalidResponseException;
-use EugeneErg\LibreTranslateIcuI18nTranslator\Exceptions\TransportException;
-use EugeneErg\LibreTranslateIcuI18nTranslator\Http\HttpJsonClient;
+use EugeneErg\HttpProviderIcuI18nTranslator\Exceptions\InvalidResponseException;
+use EugeneErg\HttpProviderIcuI18nTranslator\Exceptions\TransportException;
+use EugeneErg\HttpProviderIcuI18nTranslator\Http\HttpJsonClient;
 use SensitiveParameter;
 
 use function array_is_list;
