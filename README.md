@@ -30,7 +30,7 @@ It speaks HTTP through [PSR-18](https://www.php-fig.org/psr/psr-18/): bring any 
 
 ```php
 use EugeneErg\LibreTranslateIcuI18nTranslator\Client\LibreTranslateClient;
-use EugeneErg\LibreTranslateIcuI18nTranslator\Http\HttpJsonClient;
+use EugeneErg\HttpProviderIcuI18nTranslator\Http\HttpJsonClient;
 use EugeneErg\LibreTranslateIcuI18nTranslator\LibreTranslateTranslator;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Symfony\Component\HttpClient\Psr18Client;
@@ -57,8 +57,10 @@ $translator = new Translator(..., translators: [$libre], formatters: [...]);
 | `cache`, `cacheTtl` | none, `86400` | the language list in a PSR-16 cache; without one it is asked once per object |
 | `cacheKey` | `libretranslate-icu-i18n-translator.languages` | change it when one cache serves two servers |
 
-`HttpJsonClient` takes a `RetryPolicy`: by default three attempts on 408, 429 and 5xx, waits of 1 s, 2 s … or
-the server's `Retry-After`, at most 30 s. `RetryPolicy::none()` turns it off.
+`HttpJsonClient` and its `RetryPolicy` come from
+[eugene-erg/http-provider-icu-i18n-translator](https://github.com/EugeneErg/http-provider-icu-i18n-translator), shared by
+the HTTP providers: by default three attempts on 408, 429, 5xx and throttling errors, waits of 1 s, 2 s … or the
+server's `Retry-After`, at most 30 s. `RetryPolicy::none()` turns it off.
 
 ### In Laravel, Symfony, CodeIgniter and Yii
 
@@ -70,7 +72,8 @@ Put the translator in the list of providers of the integration:
 
 ## Errors
 
-Everything thrown implements `LibreTranslateExceptionInterface`:
+Everything thrown about the service implements `ProviderExceptionInterface` (namespace
+`EugeneErg\HttpProviderIcuI18nTranslator\Exceptions`):
 
 - `TransportException`: no connection, or an HTTP error after the retries, with the server's message; its code
   is the status (`403` for a wrong key, `429` for too many requests).
@@ -78,6 +81,17 @@ Everything thrown implements `LibreTranslateExceptionInterface`:
 
 A direction the server does not translate throws the translator's `UnexpectedTranslateDirectionException`;
 `canTranslate()` tells it beforehand. The translator moves on to the next provider in every case.
+
+## Upgrading to 2.x
+
+The HTTP client, the retries, the exceptions and the placeholders moved to
+[eugene-erg/http-provider-icu-i18n-translator](https://github.com/EugeneErg/http-provider-icu-i18n-translator):
+
+- `LibreTranslateIcuI18nTranslator\Http\HttpJsonClient` and `RetryPolicy` are `EugeneErg\HttpProviderIcuI18nTranslator\Http\…`;
+- `LibreTranslateIcuI18nTranslator\Exceptions\…` are `EugeneErg\HttpProviderIcuI18nTranslator\Exceptions\…`, and `LibreTranslateExceptionInterface` is
+  `ProviderExceptionInterface`; `TransportException` keeps the type of the error the service named in `$errorType`.
+
+The behaviour is the same.
 
 ## Testing
 

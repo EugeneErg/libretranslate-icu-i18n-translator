@@ -4,25 +4,24 @@ declare(strict_types=1);
 
 namespace EugeneErg\LibreTranslateIcuI18nTranslator;
 
+use EugeneErg\HttpProviderIcuI18nTranslator\Languages\LocaleMatcher;
 use EugeneErg\LibreTranslateIcuI18nTranslator\Client\Language;
-use Locale;
 
+use function array_keys;
+use function array_map;
+use function array_merge;
 use function array_values;
-use function in_array;
-use function strtolower;
 
 /**
- * The languages of the server, each with the languages it translates into, and the ICU locales they are
- * for: a locale is the closest code the server has, by script ("zh_Hant" → "zh-Hant"), by region
- * ("pt_BR" → "pt-BR"), else the language ("de_AT" → "de"); Chinese is simplified unless written in Hant or
- * in Taiwan, Hong Kong or Macau.
+ * The languages of the server, each with the languages it translates into, and the ICU locales they are for:
+ * a locale is the closest code the server has ("pt_BR" → "pt-BR", "zh_TW" → "zh-Hant", "de_AT" → "de").
  */
 final readonly class Languages
 {
-    private const TRADITIONAL = ['TW', 'HK', 'MO'];
+    private LocaleMatcher $matcher;
 
     /**
-     * @var array<string, Language> by code in lower case
+     * @var array<string, Language> by code
      */
     private array $languages;
 
@@ -34,53 +33,11 @@ final readonly class Languages
         $byCode = [];
 
         foreach ($languages as $language) {
-            $byCode[strtolower($language->code)] = $language;
+            $byCode[$language->code] = $language;
         }
 
         $this->languages = $byCode;
-    }
-
-    /**
-     * The ICU locale of a code ("zh-Hant" → "zh_Hant", "pt-BR" → "pt_BR").
-     */
-    public static function locale(string $code): string
-    {
-        return Locale::canonicalize($code) ?? $code;
-    }
-
-    /**
-     * @param array<string, string> $codes by code in lower case
-     */
-    private static function closest(string $locale, array $codes): string|null
-    {
-        $language = strtolower(Locale::getPrimaryLanguage($locale) ?? $locale);
-        $script = Locale::getScript($locale) ?? '';
-        $region = Locale::getRegion($locale) ?? '';
-        $candidates = [];
-
-        if ($language === 'zh') {
-            $candidates = $script === 'Hant' || ($script === '' && in_array($region, self::TRADITIONAL, true))
-                ? ['zh-hant', 'zh-tw']
-                : ['zh-hans', 'zh-cn'];
-        }
-
-        if ($script !== '') {
-            $candidates[] = $language . '-' . strtolower($script);
-        }
-
-        if ($region !== '') {
-            $candidates[] = $language . '-' . strtolower($region);
-        }
-
-        $candidates[] = $language;
-
-        foreach ($candidates as $candidate) {
-            if (isset($codes[$candidate])) {
-                return $codes[$candidate];
-            }
-        }
-
-        return null;
+        $this->matcher = new LocaleMatcher();
     }
 
     /**
@@ -93,9 +50,9 @@ final readonly class Languages
 
     public function source(string $locale): Language|null
     {
-        $code = self::closest($locale, array_map(static fn (Language $language): string => $language->code, $this->languages));
+        $code = $this->matcher->match($locale, array_keys($this->languages));
 
-        return $code === null ? null : $this->languages[strtolower($code)];
+        return $code === null ? null : $this->languages[$code];
     }
 
     /**
@@ -103,14 +60,8 @@ final readonly class Languages
      */
     public function target(string $locale, Language|null $source = null): string|null
     {
-        $targets = [];
+        $languages = $source === null ? $this->all() : [$source];
 
-        foreach ($source === null ? $this->languages : [$source] as $language) {
-            foreach ($language->targets as $target) {
-                $targets[strtolower($target)] = $target;
-            }
-        }
-
-        return self::closest($locale, $targets);
+        return $this->matcher->match($locale, array_merge([], ...array_map(static fn (Language $language): array => $language->targets, $languages)));
     }
 }

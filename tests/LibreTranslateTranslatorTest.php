@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use EugeneErg\HttpProviderIcuI18nTranslator\Http\HttpJsonClient;
 use EugeneErg\IcuI18nTranslator\DataTransferObjects\Variable;
 use EugeneErg\IcuI18nTranslator\Exceptions\UnexpectedTranslateDirectionException;
 use EugeneErg\LibreTranslateIcuI18nTranslator\Client\LibreTranslateClient;
-use EugeneErg\LibreTranslateIcuI18nTranslator\Http\HttpJsonClient;
 use EugeneErg\LibreTranslateIcuI18nTranslator\Languages;
 use EugeneErg\LibreTranslateIcuI18nTranslator\LibreTranslateTranslator;
 use Nyholm\Psr7\Factory\Psr17Factory;

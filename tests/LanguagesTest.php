@@ -66,11 +66,4 @@ final class LanguagesTest extends TestCase
         $this->assertNull($languages->source('tlh'));
         $this->assertCount(2, $languages->all());
     }
-
-    #[Test]
-    public function codesBecomeLocales(): void
-    {
-        $this->assertSame('zh_Hant', Languages::locale('zh-Hant'));
-        $this->assertSame('pt_BR', Languages::locale('pt-BR'));
-    }
 }
